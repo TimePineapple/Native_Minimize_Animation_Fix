@@ -1,0 +1,44 @@
+# Native minimize destination tests / 原生最小化落点验证
+
+## Baseline / 基线
+
+On Windows 11 25H2 build 26200.8655, use the default taskbar, Never Combine and enabled animations. Note each display's scaling, button order and the suffix mod's status. Enable Windhawk logging.
+
+1. Activate each button to identify the window, including windows with identical titles. Repeat after reordering.
+2. Minimize each window from its title bar and observe the destination. Restore it from the taskbar and record the effect.
+3. Correlate records by MinRect sequence number. Compare the HWND, PID, group, item, HRESULT and both rectangles with independent measurements.
+4. Compare the baseline, corrected and disabled runs on the same layout. Use signed screen pixels. Check the target center against the actual button and mark ambiguous or overflow cases separately.
+
+在 Windows 11 25H2 26200.8655 上确认默认任务栏、从不合并、系统窗口动画开启。记录各屏缩放、任务栏所在屏、按钮排列以及 Remove Taskbar Window Suffixes 的开关状态。选用无敏感内容的测试窗口。初始测试使用诊断版 0.1.1，打开 Windhawk 的「启用日志」和「显示输出的日志」。
+
+1. 先用按钮逐个激活窗口，按显示器和位置记录对应窗口。遇到同名窗口，按实际激活结果区分。重新排序后重新记录。
+2. 用窗口标题栏最小化按钮逐个操作。每次目视记录目标按钮和实际落点，等待动画结束后再操作下一项。用任务栏按钮还原，单独记录还原效果。
+3. 按日志中的 MinRect 序号关联内部查询与最终输出。记录 HWND、PID、任务组和任务项、查询次数和 HRESULT、原始与最终矩形。用外部采样核对按钮数量、可见位置和应用标识。未采到的项目留空，避免用窗口数代替按钮数。
+4. 对比同一屏、同一布局下的诊断、修正和禁用结果。坐标使用有符号屏幕像素。原始矩形可能比按钮窄，先核对中心是否落在对应按钮内，再判断是否需要修正。重叠、溢出或无法确定身份时单独标记。
+
+## Scenarios and pass criteria / 场景与通过条件
+
+| Scenario / 场景 | Action / 操作 | Pass criteria / 通过条件 |
+| --- | --- | --- |
+| T1 | Minimize and restore one window / 仅打开一个测试窗口，最小化再还原 | The correct button and native animation are visible / 目标对应本窗口，原生动画可见 |
+| T2 | Minimize three applications / 三个不同程序依次最小化 | Each lands on its own button / 三个落点与各自按钮一致 |
+| T3 | Repeat six applications twice / 六个不同程序逐个最小化并还原，重复两轮 | All destinations and visual effects match / 每个窗口都命中自己的按钮，原生效果目视一致 |
+| T4 | Open ten windows and inspect compression / 十个窗口，记录按钮压缩与溢出 | Visible buttons match and uncertain targets keep the original / 可见按钮对应正确，无法可靠识别时保留原值 |
+| T5 | Open two windows of one application with identical titles / 同一应用两个窗口，另测同名窗口 | Each HWND maps to a separate button / 两个 HWND 对应两个按钮，无串扰 |
+| T6 | Reorder buttons and minimize immediately / 拖动按钮后立即重复操作 | The new position is used / 新落点随按钮更新 |
+| T7 | Restart Explorer after saving work / 保存工作后由用户重启 Explorer | The new process logs requests / 新进程重新加载并能记录请求 |
+| T8 | Toggle the suffix mod and restore its setting / 同一组窗口下对照后缀 Mod 开关 | Window associations stay correct / 对应关系稳定，测试后恢复原设置 |
+| T9 | Test both displays and negative coordinates / 主副屏分别测试，包含负坐标屏 | The correct taskbar is used / 目标在实际承载该窗口按钮的任务栏 |
+| T10 | Test 100%, 125%, 150% and 200% scaling / 分别验证 100%、125%、150%、200% 缩放 | The physical coordinates match / 物理坐标与可见按钮一致 |
+| T11 | Rapidly minimize and restore, then replace a window / 连续最小化和还原，随后关闭并新建窗口 | No stale association or failure / 无异常、无过期绑定 |
+| T12 | Disable the mod and repeat T3 / 禁用 Mod 后重复 T3 | Native behavior resumes / Hook 卸载，系统恢复原始行为 |
+
+## Evidence / 判断依据
+
+H1 requires different windows and buttons sharing one original target. H2 requires the old position to persist after reordering. H3 compares windows from the same application. H4 changes only the suffix mod. H5 compares the layout and task items as the window count changes. Zero list calls only establish that neither monitored entry point was observed.
+
+Compare timing, easing, scale and opacity visually. If the native rectangle already points to the correct button but the animation misses, pause correction and investigate the downstream consumer.
+
+H1 需要不同 HWND 和不同实际按钮却得到同一原始目标的记录。H2 需要重排后原始输出仍落在旧位置。H3 需要同一应用的独立窗口对照。H4 需要只改变后缀开关的对照。H5 需要窗口数量变化前后的按钮布局与任务项证据。内部查询次数为零只能说明没有观测到这两个入口，仍需排查其他调用路径。
+
+速度、曲线、缩放和透明度按现场观察对比。该方法不能给出逐帧误差。若原始输出已位于正确按钮内而实际落点错误，暂停修正，继续检查下游消费者。
