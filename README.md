@@ -28,7 +28,7 @@ The mod changes only the destination rectangle. Windows still controls the timin
 
 ### Compatibility
 
-- **Supported system** — Windows 11 25H2 build 26200.8655 (x64), default taskbar.
+- **Tested only on** Windows 11 25H2 (build 26200.8655, x64) with the default taskbar and 100% scaling on the primary display. Other Windows versions have not been tested.
 - **Tested setup (0.2.1)** — Never combine, primary display at 100% scaling, with Remove Taskbar Window Suffixes enabled. The mod matches window handles independently of titles.
 - **Known limits** — Multiple monitors and higher scaling factors still need testing. A hidden or unavailable button can leave the original destination in place.
 
@@ -46,7 +46,7 @@ Mod 只改写目标矩形。最小化和还原动画的时长、曲线、缩放�
 
 ### 兼容性
 
-- **适用系统** — Windows 11 25H2 版本 26200.8655（x64），默认任务栏。
+- **测试环境** — 仅在 Windows 11 25H2（Build 26200.8655，x64）上测试过，使用默认任务栏，主屏缩放为 100%。其他 Windows 版本尚未验证。
 - **实测环境（0.2.1）** — 任务栏按钮从不合并，主屏缩放 100%，已启用 Remove Taskbar Window Suffixes。窗口匹配使用 HWND，标题后缀变化不会影响这一匹配步骤。
 - **已知限制** — 多屏和更高缩放比例仍待验证。按钮隐藏或暂时无法读取时，动画可能沿用原来的落点。
 

@@ -2,11 +2,15 @@
 
 ## Native calls and diagnostics / 原生调用与诊断
 
-This x64 Windhawk mod runs in explorer.exe. It checks the Windows and Taskbar.dll versions and requires five exact decorated symbols. Missing modules or symbols stop initialization. Windhawk manages the hook lifecycle.
+The x64 mod runs in explorer.exe. It loads Taskbar.dll from System32 and requires three exact symbols for the minimize rectangle calls. The taskbar view must expose TaskbarFrame::MeasureOverride. Windhawk resolves the symbols for the loaded modules using its default cache.
+
+If Taskbar.View.dll is already loaded, Windhawk applies both sets of hooks after Wh_ModInit. Otherwise, the mod watches LoadLibraryExW in kernelbase.dll and checks again in Wh_ModAfterInit. It also checks ExplorerExtensions.dll for the required frame symbol on older shells. Only one caller installs the view hooks. Until those hooks are ready, or if installation fails, the original rectangle is used.
 
 The outer hook calls the original function and uses thread-local state to associate the two list queries with one request. Nested requests go directly to the original handler. The log includes the window, process, monitor, DPI, task item and both rectangles. Task item addresses are meaningful only within the request. An independent process reads UI Automation and window properties for comparison.
 
-独立 Windhawk 单文件 Mod 限定 explorer.exe 和 x86-64，使用只读版本检查及五个完整的修饰符号。模块缺失、版本不匹配或符号解析失败时初始化失败。生命周期由 Windhawk 管理。Explorer 重启后需要重新核对加载状态。
+独立 Windhawk 单文件 Mod 限定 explorer.exe 和 x86-64。初始化时从 System32 加载 Taskbar.dll，按完整修饰名解析三个最小化矩形相关符号。任务栏视图需要提供 TaskbarFrame::MeasureOverride。Windhawk 使用默认缓存解析已加载模块的符号。
+
+若 Taskbar.View.dll 已加载，Windhawk 在 Wh_ModInit 返回后统一应用两组挂钩。否则，Mod 监听 kernelbase.dll 的 LoadLibraryExW，并在 Wh_ModAfterInit 中复查。旧版外壳也可通过 ExplorerExtensions.dll 提供必要的框架符号。只有一个调用方负责安装视图挂钩。视图挂钩就绪前或安装失败时，沿用原始矩形。
 
 Handle 以线程局部状态标记一次请求。重复进入时直接调用原函数。Single 和 Multi 记录当前请求期间的任务组、任务项和 HRESULT，原函数成功时读取临时 RECT。Handle 返回后读取两个 POINTS，记录请求序号、时间、PID、HWND、显示器、窗口 DPI、原始和最终坐标。探针只保留当前调用的栈上状态。日志的任务项地址仅用于同次调用核对。
 
@@ -32,15 +36,15 @@ The index holds weak references to buttons, keyed by HWND. It is scoped to the c
 
 索引按 HWND 保存按钮弱引用，限定在当前 UI 线程捕获的任务栏框架内。存在副任务栏或三个可选生命周期 Hook 中任意一个不可用时，继续完整扫描。布局测量、元素创建或回收、任务项属性变化都会使索引失效。命中后重新核对框架、HWND 和可见性，实时测量按钮。索引不保存矩形。
 
-A partial scan or duplicate ID prevents index publication. An expired reference or an identity mismatch triggers a fresh scan. The runtime coverage of lifecycle notifications still needs verification.
+The mod publishes the index after a complete scan of a stable layout with one visible match for the requested window. A duplicate HWND gets an empty weak reference. Looking up that HWND triggers a full scan while other windows can still use the index. An expired reference or an identity mismatch triggers a fresh scan. The runtime coverage of lifecycle notifications still needs verification.
 
-扫描不完整或 ID 重复时不发布索引。弱引用失效或身份不一致时重新扫描。生命周期事件能否覆盖所有实际变化仍需实机验证。
+布局稳定、扫描完整且目标窗口只有一个可见匹配项时，Mod 保存索引。重复的 HWND 用空弱引用标记，查询该窗口时完整扫描，其他窗口仍可使用索引。弱引用失效或身份不一致时重新扫描。生命周期事件能否覆盖所有实际变化仍需实机验证。
 
 ## 0.2.4 offscreen buttons / 0.2.4 屏幕外按钮
 
-A full scan can encounter several elements with the same HWND. It counts offscreen elements separately and continues looking for a single visible match. Only that match can supply a rectangle. An incomplete scan, multiple visible matches or an offscreen-only result leaves the original rectangle intact. Duplicate IDs prevent index publication.
+A full scan can encounter several elements with the same HWND. It counts offscreen elements separately and continues looking for a single visible match. Only that match can supply a rectangle. An incomplete scan, multiple visible matches or an offscreen-only result leaves the original rectangle intact.
 
-完整扫描可能遇到多个带有同一 HWND 的元素。屏幕外元素单独计数，扫描继续查找唯一可见的匹配项。只有该匹配项可以提供目标矩形。扫描未完成、有多个可见匹配项或只有屏幕外元素时保留原始矩形。标识重复时不发布索引。
+完整扫描可能遇到多个带有同一 HWND 的元素。屏幕外元素单独计数，扫描继续查找唯一可见的匹配项。只有该匹配项可以提供目标矩形。扫描未完成、有多个可见匹配项或只有屏幕外元素时保留原始矩形。
 
 ## 0.2.5 automatic frame discovery / 0.2.5 自动获取任务栏框架
 
