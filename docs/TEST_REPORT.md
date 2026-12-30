@@ -1,6 +1,17 @@
 # Test report / 测试报告
 
-## Results / 当前结果
+## Evidence by build / 按构建核对证据
+
+The 0.2.6 runtime observation came from the user. The 0.2.7 results cover a local build, offline replay and live lookup and reload tests. See the [test plan](TEST_PLAN.md) for the pending checks.
+
+0.2.6 为用户反馈。0.2.7 已完成本地编译、离线回放、现场查找和重载测试，待验项目见[测试计划](TEST_PLAN.md)。
+
+| Build / 构建 | Evidence / 证据 | Open checks / 待核对 |
+| --- | --- | --- |
+| 0.2.6 | User reported normal operation / 用户反馈运行正常 | Build identity and request logs / 构建标识与请求日志 |
+| 0.2.7 | Accepted for submission on the tested setup. x64 build, 18/18 replay outputs and 6/6 live destinations passed / 本次提交范围验收通过。x64 编译通过，18 条回放全部一致，6 次现场落点均正确 | First request after reload failed. Explorer startup and full T1–T12 coverage remain unverified / 运行中重载后首次请求失败。Explorer 启动及 T1–T12 全项覆盖待验证 |
+
+## 0.2.1 result and diagnostic setup / 0.2.1 结果与诊断环境
 
 Version 0.2.1 passed the live test at 100% scaling on the primary display under the previous mod ID. The test machine used Windows 11 25H2 build 26200.8655, Windhawk 1.7.3 and Remove Taskbar Window Suffixes 1.1.1. The local PDB matched Taskbar.dll. The diagnostic build and the independent sampler compiled with Clang 20, and all three diagnostic hooks produced records.
 
@@ -114,3 +125,57 @@ The 18 historical replay outputs matched. Simulated offscreen elements before an
 The 0.2.5-frame test build captured the frame from the repeater at 00:46:24.224 on thread 18412. The first WeChat request at 00:46:25.865 skipped five offscreen elements and found one visible match. The output changed from (898,1392,899,1440) to (1811,1392,1887,1440), matching the button. The repeated log represents one request. A static layout immediately after reload and an Explorer restart still need testing.
 
 测试版 0.2.5-frame 于 00:46:24.224 在 18412 线程通过 repeater 取得框架。00:46:25.865 的首次微信请求跳过五个屏幕外元素，找到一个可见匹配项。输出从 (898,1392,899,1440) 改为 (1811,1392,1887,1440)，与按钮矩形一致。重复日志按一次请求统计。重新加载后布局一直静止的情况和 Explorer 重启仍待验证。
+
+## 0.2.7 build and replay / 0.2.7 编译与回放
+
+On 2026-12-30, Windhawk 1.7.3 with Clang 20.1.3 built the x64 DLL from source blob `8a7dd40fe4eb7bc13f64cd14ec5cd46b0e32845b`. The offline harness used the source lookup, coordinate conversion and decision functions with simulated XAML nodes and taskbar geometry. All 18 historical outputs matched, with nine corrections, nine native results and 17 index hits. The duplicate HWND used a scan while an ordinary window retained its index hit. Offscreen-only, duplicate visible matches, vertical mismatch, layout invalidation and missing frame cases passed.
+
+2026-12-30 使用 Windhawk 1.7.3 的 Clang 20.1.3 编译 x64 DLL，源码 blob 为 `8a7dd40fe4eb7bc13f64cd14ec5cd46b0e32845b`。离线回放使用源码的查找、坐标转换和决策函数，模拟 XAML 节点与任务栏几何。18 条历史输出全部一致，9 次修正、9 次保留原值、17 次索引命中。重复 HWND 走扫描，普通窗口仍可命中索引。仅屏幕外元素、多个可见匹配、纵向不一致、布局失效和缺少框架等场景均通过。
+
+On Windows 11 25H2 build 26200.8655, Explorer listed `local@native-minimize-animation-fix_0.2.7_694345.dll`. The saved source matched the workspace after newline normalization. The isolated build and installed DLL differed in binary content. The following run covers the installed module.
+
+Windows 11 25H2 26200.8655 上，Explorer 模块列表包含 `local@native-minimize-animation-fix_0.2.7_694345.dll`。Windhawk 保存的源码与工作区统一换行后相同。隔离编译产物和已安装 DLL 的二进制内容有差异。下方记录的是已安装版本的运行结果。
+
+## 0.2.7 live lookup / 0.2.7 现场查找
+
+On 2026-12-30 from 11:24:09.604 to 11:24:15.402, DbgViewMini captured six requests from Explorer PID 66376 at 96 DPI. Process IDs identified WeChat and Notepad. Each request had two successful list calls returning the same one-pixel rectangle (696,1392,697,1440). All six corrected outputs matched the button and the local rectangle translated by (0,1392).
+
+2026-12-30 11:24:09.604 至 11:24:15.402，DbgViewMini 记录了 Explorer 进程 66376 的六次请求。窗口与任务栏均为 96 DPI，日志记录 15 个按钮。按进程 ID 核对微信和记事本。每次 single 和 multi 都成功返回同一个宽 1 像素的矩形 (696,1392,697,1440)。六次均为 corrected，final 与 button 一致，也与 local 加上原点 (0,1392) 的结果一致。
+
+| Requests / 请求 | Window / 窗口 | Lookup / 查找 | Offscreen / 屏幕外 | Visible matches / 可见匹配 | Final / 最终矩形 |
+| --- | --- | --- | --- | --- | --- |
+| 132, 134, 135 | WeChat / 微信 | scan | 1 | 1 | (1751,1392,1827,1440) |
+| 133, 136 | Notepad / 记事本 | index | 0 | 1 | (1663,1392,1751,1440) |
+| 137 | Notepad / 记事本 | scan | 0 | 1 | (1663,1392,1751,1440) |
+
+WeChat skipped one offscreen element on each scan. Notepad still used the index twice. Request 137 used a scan with the same output. The log does not identify the reason for that scan. The user confirmed that all six animations ended at the correct buttons for WeChat and Notepad.
+
+微信每次扫描都跳过一个屏幕外元素。记事本仍有两次索引命中。第 137 次走扫描，输出与前两次相同，日志未记录切换原因。用户确认这六次最小化动画都落到各自按钮，微信和记事本均正常。
+
+## 0.2.7 first request after reload / 0.2.7 重载后首次请求
+
+On 2026-12-30, the user disabled and re-enabled the mod and minimized Notepad without moving the pointer over the taskbar. The first animation missed its button. All three requests came from Explorer PID 66376 on thread 35720 for the same Notepad window at 96 DPI. Both list calls returned (790,1392,791,1440) each time.
+
+2026-12-30，用户禁用再启用 Mod，鼠标未移入任务栏便最小化记事本。首次动画落点错误。三次请求均来自 Explorer 进程 66376、线程 35720，目标为同一记事本窗口，窗口 DPI 为 96。每次 single 和 multi 都成功返回 (790,1392,791,1440)。
+
+| Request / 请求 | Time / 时间 | Action / 动作 | Buttons / 按钮数 | Final / 最终矩形 |
+| --- | --- | --- | --- | --- |
+| 1 | 11:36:04.100 | no-frame | 0 | (790,1392,791,1440) |
+| 2 | 11:36:15.523 | corrected | 17 | (1727,1392,1815,1440) |
+| 3 | 11:36:16.912 | corrected | 17 | (1727,1392,1815,1440) |
+
+The first request failed before the button scan. Both later scans found one visible match and returned the button rectangle. The user moved the pointer over other running apps on the taskbar and then restored Notepad with Alt+Tab between requests 1 and 2. In a separate trial, the user reported another wrong destination when using Alt+Tab alone without moving over the taskbar. The first trial has request logs. The second is a visual observation.
+
+首次请求在扫描按钮前返回。后两次均扫描到唯一可见匹配，输出与按钮矩形一致。用户确认第 1 次与第 2 次之间先用鼠标扫过任务栏中其他运行程序的按钮，再用 Alt+Tab 还原记事本。另一次对照中，用户直接用 Alt+Tab 还原，鼠标未扫过任务栏，再次最小化仍飞错。第一轮有请求日志，第二轮为用户目视反馈。
+
+## 0.2.7 submission scope / 0.2.7 本次提交范围
+
+The user accepted the tested build for submission on 2026-12-30. The scope covers the x64 build, offline replay and WeChat and Notepad destinations on Windows 11 25H2 build 26200.8655 at 96 DPI with the taskbar frame available. The reload failure above is a known limitation. Moving the pointer over a running app's taskbar button restored correction in the observed run. Startup with the mod already enabled and the full T1–T12 matrix remain unverified.
+
+2026-12-30 用户确认按本次实测范围提交。验收覆盖 x64 编译、离线回放及 Windows 11 25H2 26200.8655、96 DPI 下已取得任务栏框架时的微信和记事本落点。运行中重载后首次最小化失败列为已知限制。本次实测中鼠标扫过运行中程序的任务栏按钮后恢复修正。保持 Mod 启用时的 Explorer 启动及 T1–T12 全项覆盖仍待验证。
+
+## Recording a new run / 新增验收记录
+
+Append one section per build and run. Record the date, source version and blob, loaded build, Windows and Windhawk versions, taskbar layout, display scaling and relevant mods. Identify the scenario, action, expected and observed destinations, log reference and result. Note missing evidence and pending cases.
+
+每次运行按构建追加一节。记录日期、源码版本与 blob、实际加载版本、系统与 Windhawk 版本、任务栏布局、缩放和相关 Mod。逐项记录场景、操作、预期与实际落点、日志位置及结果。注明缺失证据和待验项。

@@ -2,11 +2,11 @@
 
 ## Local evidence / 本机证据
 
-Explorer PID 15248 loaded Taskbar.dll from System32 and Taskbar.View.dll from the system app directory on Windows 11 25H2 build 26200.8655. The numeric Taskbar.dll version is 10.0.26100.8655, while the version string shows 10.0.10011.16384. Use the numeric fields and image identity for compatibility checks.
+Explorer PID 15248 loaded Taskbar.dll from System32 and Taskbar.View.dll from the system app directory on Windows 11 25H2 build 26200.8655. The numeric Taskbar.dll version is 10.0.26100.8655, while the version string shows 10.0.10011.16384. These values describe the sampled machine. The mod resolves symbols for the loaded image at runtime.
 
 The RSDS GUID and age match the cached Windhawk PDB. The public symbol below identifies an x64 member function returning void with this, HWND and POINTS* arguments. It first writes four 16-bit coordinates, then calls CTaskBand::_MatchWindow. On success it passes the group, item and a temporary rectangle through an interface and may overwrite the four coordinates. Failure can leave the default target. Both list implementations expose GetMinRect with group, item and RECT* parameters and return HRESULT. Logs are needed to distinguish these paths.
 
-当前系统为 Windows 11 25H2，Build 26200.8655。Explorer 进程 15248 加载了 System32 的 Taskbar.dll 和系统应用目录中的 Taskbar.View.dll。Taskbar.dll 的文件版本数值字段为 10.0.26100.8655，版本字符串显示 10.0.10011.16384。判断兼容性时应使用数值字段及实际映像标识。
+采样时的系统为 Windows 11 25H2，Build 26200.8655。Explorer 进程 15248 加载了 System32 的 Taskbar.dll 和系统应用目录中的 Taskbar.View.dll。Taskbar.dll 的文件版本数值字段为 10.0.26100.8655，版本字符串显示 10.0.10011.16384。这些版本号记录了采样环境。Mod 运行时按实际加载的映像解析符号。
 
 读取 Taskbar.dll 的 CodeView RSDS 记录，GUID 为 1E77E087ED336BB8BC1C6964AB2E4D87，Age 为 1，与本机 Windhawk 符号目录一致。对应公开符号为 `?_HandleGetMinRect@CTaskBand@@IEAAXPEAUHWND__@@PEAUtagPOINTS@@@Z`。x64 成员函数返回 void，参数依次为 this、HWND、POINTS*。
 
