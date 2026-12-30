@@ -174,6 +174,26 @@ The user accepted the tested build for submission on 2026-12-30. The scope cover
 
 2026-12-30 用户确认按本次实测范围提交。验收覆盖 x64 编译、离线回放及 Windows 11 25H2 26200.8655、96 DPI 下已取得任务栏框架时的微信和记事本落点。运行中重载后首次最小化失败列为已知限制。本次实测中鼠标扫过运行中程序的任务栏按钮后恢复修正。保持 Mod 启用时的 Explorer 启动及 T1–T12 全项覆盖仍待验证。
 
+
+## 0.2.8 centered taskbar / 0.2.8 居中任务栏
+
+On 2026-12-30, Windhawk 2.0.0-beta.1 compiled and loaded `local@native-minimize-animation-fix_0.2.8_554897.dll` on Windows 11 25H2 build 26200.8655 (x64). The default, centered primary taskbar ran at 96 DPI. The input source SHA-256 was `5FA7E98D250F3EFD4D4E14350B1D85D53FB0B0DF90B7E4603606DCB3BACF5DBA`.
+
+2026-12-30，Windows 11 25H2 Build 26200.8655（x64）使用默认的居中主任务栏，DPI 为 96。Windhawk 2.0.0-beta.1 本地编译并在 Explorer 加载了上述 0.2.8 DLL。表中坐标均为物理屏幕像素，最终矩形与独立 UI Automation 采样一致。
+
+| Layout / 布局 | MinRect | Original x / 原始 x | Final x / 最终 x |
+| --- | --- | --- | --- |
+| Always combine, already correct / 始终合并，原始落点正确 | 1, 2 | 1324–1368 | 1324–1368, native / 保留 |
+| Always combine, group moved after control / 始终合并，双窗口组移至对照应用之后 | 10, 11 | 1324–1325 | 1413–1457, both group members / 两窗同一组按钮 |
+| Always combine, separate control / 始终合并，独立对照应用 | 12 | 1324–1325 | 1369–1413, control button / 对照按钮 |
+| Never combine / 从不 | 4–9 | 1193–1194 | 1374–1434, 1434–1493, 1493–1586, per window / 各窗口按钮 |
+| When full, before grouping / 任务栏已满时，实际合并前 | 13, 14 | 1264–1265 | 1661–1771 and 1552–1661, separate buttons / 各窗口按钮 |
+| When full, after automatic grouping of 38 windows / 任务栏已满时，38 扇同组窗口触发自动合并 | 35–38 | 1302–1303 | 1590–1733, same group for both sampled windows / 两个采样窗口同一组按钮 |
+
+The x64 Clang 20.1.3 build passed. The 18 historical replay cases still passed. The new group replay failed on the first grouped case with 0.2.7 and passed on 0.2.8, including unique, hidden and duplicate targets, expanded priority and rectangle rejection. The grouped and expanded runs and the disabled comparison were recorded under `.agent_tmp/grouped-minimize-destination/`. Multi-display layouts with a shared UI thread retain the original group destination and were not tested live.
+
+x64 Clang 20.1.3 编译通过，18 个历史回放用例均通过。新增合并用例在 0.2.7 上首次匹配失败，在 0.2.8 上通过，覆盖唯一目标、隐藏和重复目标、优先匹配展开按钮及矩形拒绝。居中合并、展开和禁用对照录像保存在上述本地目录。共用 UI 线程的多任务栏会保留原始组落点，该环境尚未现场测试。
+
 ## Recording a new run / 新增验收记录
 
 Append one section per build and run. Record the date, source version and blob, loaded build, Windows and Windhawk versions, taskbar layout, display scaling and relevant mods. Identify the scenario, action, expected and observed destinations, log reference and result. Note missing evidence and pending cases.

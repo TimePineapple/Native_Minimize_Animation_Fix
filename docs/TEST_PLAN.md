@@ -59,3 +59,13 @@ Use one taskbar and check for `MinRect hooks ready` with `index=1`. Record reque
 If the environment lacks duplicate elements, record that case as untested. With a secondary taskbar or disabled indexing, expect scans. Record the outcome of each case separately from T1–T12.
 
 无法复现重复元素时标记该项未测。有副任务栏或索引不可用时预期走扫描。逐项记录结果，另按实际覆盖情况填写 T1–T12。
+
+## 0.2.8 combined buttons / 0.2.8 合并按钮
+
+Use a centered taskbar and two windows of one app plus a separate control app. With Always combine, both windows of the same app should use the visible group button, including after it moves behind the control app. With Never combine, each window should use its own visible button. With When the taskbar is full, keep the same two windows and open additional non-sensitive windows to trigger automatic grouping. Verify their targets before and after the visible layout changes.
+
+在居中的任务栏上打开同一应用的两个测试窗口和另一个对照应用。「始终合并」时，同组两窗应落到可见组按钮，组按钮移到对照应用后也应如此。「从不」时，两窗应分别落到各自的按钮。「任务栏已满时」使用同一对窗口，在打开额外的无敏感内容窗口触发自动合并前后分别核对。
+
+Correlate each request's `raw`, `button`, `final` and `target` with independent UI Automation button bounds. Confirm that correct native targets are kept and that ambiguous group ownership or invisible buttons keep the original destination. Capture the same layout once with the mod disabled.
+
+逐个请求将 `raw`、`button`、`final` 和 `target` 与独立采样的 UI Automation 按钮边界对应。原始落点正确时应保留，组按钮不可见或归属不明确时也应沿用原始落点。在相同布局下禁用 Mod 录制一次对照。
