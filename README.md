@@ -1,5 +1,21 @@
 # Native Minimize Animation Fix / 原生最小化动画修复
 
+## Online installation / 在线安装
+
+本 Mod 已收录在 Windhawk Beta 的额外 Mod 目录中，可以在线安装。
+
+1. [下载并安装 Windhawk 2.0 Beta 1](https://github.com/ramensoftware/windhawk/releases/download/2.0.0-beta.1/windhawk_setup.exe)。
+2. 打开「设置」，启用额外 Mod 选项 **Show external mods (experimental)** 并确认。
+3. 打开「探索」，搜索 **原生最小化动画修复** 或 **Native Minimize Animation Fix**，进入详情页并点击「安装」。
+
+This mod is available in Windhawk Beta's external mod catalog.
+
+1. [Download and install Windhawk 2.0 Beta 1](https://github.com/ramensoftware/windhawk/releases/download/2.0.0-beta.1/windhawk_setup.exe).
+2. In **Settings**, turn on **Show external mods (experimental)** and confirm.
+3. In **Explore**, search for **Native Minimize Animation Fix**, open the result, and click **Install**.
+
+## What it fixes / 修复内容
+
 After opening about six or seven apps in Windows 11, minimize animations usually head toward the wrong place on the taskbar. This mod directs the animation to the visible window button or combined app button while keeping the native Windows animation.
 
 Windows 11 打开约六七个程序后，窗口的最小化动画通常会飞向任务栏上的错误位置。这个 Mod 将动画导向当前可见的窗口按钮或应用组按钮，并保留 Windows 原生动画。
