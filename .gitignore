@@ -3,3 +3,8 @@
 /assets/after.gif
 /assets/before.mp4
 /assets/after.mp4
+
+# Local handoff task and PWF selector
+/.planning/2026-12-30-handoff/
+/.planning/.active_plan
+/.planning/2026-12-30-team-onboarding/
