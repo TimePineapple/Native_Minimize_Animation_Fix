@@ -1,8 +1,24 @@
 # Native Minimize Animation Fix / 原生最小化动画修复
 
-With taskbar buttons set to **Never combine**, several windows can minimize toward the same button. This mod sends each window toward its own button while keeping the native Windows animation.
+## Online installation / 在线安装
 
-任务栏按钮设为**从不合并**时，多个窗口最小化时可能会飞向同一个按钮。这个 Mod 修正动画落点，让每个窗口飞向自己的按钮，同时保留 Windows 原生动画。
+本 Mod 已收录在 Windhawk Beta 的额外 Mod 目录中，可以在线安装。
+
+1. [下载并安装 Windhawk 2.0 Beta 1](https://github.com/ramensoftware/windhawk/releases/download/2.0.0-beta.1/windhawk_setup.exe)。
+2. 打开「设置」，启用额外 Mod 选项 **Show external mods (experimental)** 并确认。
+3. 打开「探索」，搜索 **原生最小化动画修复** 或 **Native Minimize Animation Fix**，进入详情页并点击「安装」。
+
+This mod is available in Windhawk Beta's external mod catalog.
+
+1. [Download and install Windhawk 2.0 Beta 1](https://github.com/ramensoftware/windhawk/releases/download/2.0.0-beta.1/windhawk_setup.exe).
+2. In **Settings**, turn on **Show external mods (experimental)** and confirm.
+3. In **Explore**, search for **Native Minimize Animation Fix**, open the result, and click **Install**.
+
+## What it fixes / 修复内容
+
+After opening about six or seven apps in Windows 11, minimize animations usually head toward the wrong place on the taskbar. This mod directs the animation to the visible window button or combined app button while keeping the native Windows animation.
+
+Windows 11 打开约六七个程序后，窗口的最小化动画通常会飞向任务栏上的错误位置。这个 Mod 将动画导向当前可见的窗口按钮或应用组按钮，并保留 Windows 原生动画。
 
 ## Before and after / 修复前后
 
@@ -16,19 +32,20 @@ With taskbar buttons set to **Never combine**, several windows can minimize towa
 
 ![After the fix / 修复后](assets/after.preview.gif)
 
-*Each window minimizes toward its own button, even when two windows belong to the same app. / 即使两个窗口属于同一个应用，最小化时也会分别飞向各自的按钮。*
+*With buttons expanded, each window minimizes toward its own button. / 按钮展开时，每个窗口最小化都飞向自己的按钮。*
 
 ## English
 
 ### How it works
 
-The mod looks up the visible taskbar button for the window handle (HWND) and measures its current position. It corrects a one-pixel-wide target, a target centered outside the button, or an oversized group rectangle. If the match is ambiguous, Windows keeps its original coordinates.
+The mod looks for the visible button that matches the window handle (HWND). For combined buttons, it matches the native task group's AppID to the visible group button. It measures the current button and corrects the horizontal destination when the original rectangle is one pixel wide, centered outside the button, or wider than the button and encompasses it. Windows keeps its original coordinates when a unique visible button cannot be identified.
 
 The mod changes only the destination rectangle. Windows still controls the timing, easing, scale and opacity of the minimize and restore animations.
 
 ### Compatibility
 
 - **Tested only on** Windows 11 25H2 (build 26200.8655, x64) with the default taskbar and 100% scaling on the primary display. Other Windows versions have not been tested.
+- **Centered taskbar (0.2.8)** — Verified at 100% scaling with Always combine, Never combine, and the automatic transition in When taskbar is full.
 - **Tested setup (0.2.1)** — Never combine, primary display at 100% scaling, with Remove Taskbar Window Suffixes enabled. The mod matches window handles independently of titles.
 - **Known limits** — Multiple monitors and higher scaling factors still need testing. A hidden or unavailable button can leave the original destination in place.
 
@@ -40,13 +57,14 @@ The mod detects the taskbar automatically when the layout updates or buttons app
 
 ### 工作原理
 
-Mod 根据窗口句柄（HWND）找到对应的可见按钮，实时测量按钮位置。当原始目标只有 1 像素宽、中心落在按钮外，或整个窗口组共用一个过宽的矩形时，Mod 会修正落点。无法唯一匹配时保留原始坐标。
+Mod 优先按窗口句柄（HWND）查找可见的独立按钮。按钮合并时，按 Windows 原生任务组的 AppID 匹配可见组按钮。Mod 实时测量按钮位置，在原始目标只有 1 像素宽、中心落在按钮外，或用过宽的矩形包住按钮时修正横向落点。无法唯一确认可见按钮时，沿用 Windows 原始坐标。
 
 Mod 只改写目标矩形。最小化和还原动画的时长、曲线、缩放和透明度仍由 Windows 控制。
 
 ### 兼容性
 
 - **测试环境** — 仅在 Windows 11 25H2（Build 26200.8655，x64）上测试过，使用默认任务栏，主屏缩放为 100%。其他 Windows 版本尚未验证。
+- **居中任务栏（0.2.8）** — 在 100% 缩放下验证了「始终合并」「从不」以及「任务栏已满时」触发自动合并前后的落点。
 - **实测环境（0.2.1）** — 任务栏按钮从不合并，主屏缩放 100%，已启用 Remove Taskbar Window Suffixes。窗口匹配使用 HWND，标题后缀变化不会影响这一匹配步骤。
 - **已知限制** — 多屏和更高缩放比例仍待验证。按钮隐藏或暂时无法读取时，动画可能沿用原来的落点。
 
