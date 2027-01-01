@@ -30,7 +30,7 @@ The mod changes only the destination rectangle. Windows still controls the timin
 
 ### Compatibility
 
-- **Tested only on** Windows 11 25H2 (build 26200.8655, x64) with the default taskbar and 100% scaling on the primary display. Other Windows versions have not been tested.
+- **Tested only on** Windows 11 25H2 (build 26200.8655, x64) and 26H2 (build 26300.9457, x64) with the default taskbar and 100% scaling on the primary display. Other Windows versions have not been tested.
 - **Centered taskbar (0.2.8)** — Verified at 100% scaling with Always combine, Never combine, and the automatic transition in When taskbar is full.
 - **Tested setup (0.2.1)** — Never combine, primary display at 100% scaling, with Remove Taskbar Window Suffixes enabled. The mod matches window handles independently of titles.
 - **Known limits** — Multiple monitors and higher scaling factors still need testing. A hidden or unavailable button can leave the original destination in place.
@@ -49,7 +49,7 @@ Mod 只改写目标矩形。最小化和还原动画的时长、曲线、缩放�
 
 ### 兼容性
 
-- **测试环境** — 仅在 Windows 11 25H2（Build 26200.8655，x64）上测试过，使用默认任务栏，主屏缩放为 100%。其他 Windows 版本尚未验证。
+- **测试环境** — 仅在 Windows 11 25H2（Build 26200.8655，x64）与 26H2（Build 26300.9457，x64）上测试过，使用默认任务栏，主屏缩放为 100%。其他 Windows 版本尚未验证。
 - **居中任务栏（0.2.8）** — 在 100% 缩放下验证了「始终合并」「从不」以及「任务栏已满时」触发自动合并前后的落点。
 - **实测环境（0.2.1）** — 任务栏按钮从不合并，主屏缩放 100%，已启用 Remove Taskbar Window Suffixes。窗口匹配使用 HWND，标题后缀变化不会影响这一匹配步骤。
 - **已知限制** — 多屏和更高缩放比例仍待验证。按钮隐藏或暂时无法读取时，动画可能沿用原来的落点。
